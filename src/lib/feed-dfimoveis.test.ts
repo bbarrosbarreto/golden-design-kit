@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dfAreas, dfPropertyType } from "./feed-dfimoveis";
+import { dfAreas, dfFlag, dfPropertyType } from "./feed-dfimoveis";
 
 describe("dfPropertyType (v1.6)", () => {
   it("casa térrea vira Casa / Padrão", () => {
@@ -37,5 +37,18 @@ describe("dfAreas (v1.6)", () => {
   });
   it("AreaTotal usa AreaUtil quando area vazia, nunca 0", () => {
     expect(dfAreas({ type: "casa_condominio", area: 0, useful_area: 216, built_area: null })).toEqual({ util: 216, total: 216, terreno: null });
+  });
+});
+
+describe("dfFlag (AceitaFinanciamento / AceitaPermuta)", () => {
+  it("Sim vira 1", () => {
+    expect(dfFlag(true)).toBe(1);
+  });
+  it("Não vira 0", () => {
+    expect(dfFlag(false)).toBe(0);
+  });
+  it("Não informado omite a tag", () => {
+    expect(dfFlag(null)).toBeNull();
+    expect(dfFlag(undefined)).toBeNull();
   });
 });

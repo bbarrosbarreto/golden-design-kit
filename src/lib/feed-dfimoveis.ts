@@ -67,6 +67,8 @@ type FeedProperty = {
   export_portals: string[] | null;
   features: unknown;
   export_highlight_portals: string[] | null;
+  accepts_financing: boolean | null;
+  accepts_trade: boolean | null;
 };
 
 const SELECT_COLUMNS = [
@@ -100,6 +102,8 @@ const SELECT_COLUMNS = [
   "export_portals",
   "features",
   "export_highlight_portals",
+  "accepts_financing",
+  "accepts_trade",
 ].join(",");
 
 /** Tabela oficial do anexo 01 da documentação do DF Imóveis. */
@@ -141,6 +145,13 @@ export function dfPropertyType(
 const TYPES_WITH_LAND = new Set(["casa", "casa_condominio", "terreno", "rural"]);
 
 /** Áreas obrigatórias na v1.6. Inteiros; null quando não há valor (nunca 0). */
+/** Campo de tamanho 1 da v1.6: 1 apresenta, 0 não apresenta, null omite a tag. */
+export function dfFlag(value: boolean | null | undefined): 0 | 1 | null {
+  if (value === true) return 1;
+  if (value === false) return 0;
+  return null;
+}
+
 export function dfAreas(prop: {
   type: string | null;
   area: number | null;
@@ -217,7 +228,9 @@ function buildImovel(prop: FeedProperty, images: PropImage[]): string {
   if (prop.description) {
     lines.push(`      <Observacao>${cdata(prop.description.slice(0, 5000))}</Observacao>`);
   }
-  lines.push(tag("AceitaFinanciamento", 1));
+  // Três estados: true → 1, false → 0, null ("não informado") → tag omitida.
+  lines.push(tagOptional("AceitaFinanciamento", dfFlag(prop.accepts_financing)));
+  lines.push(tagOptional("AceitaPermuta", dfFlag(prop.accepts_trade)));
 
   // Características marcadas: <Tag>1</Tag>, sem repetir (Piscina/Churrasqueira).
   const emitidas = new Set<string>();

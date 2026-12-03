@@ -25,6 +25,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { FaqEditor } from "@/components/admin/FaqEditor";
 import { supabase } from "@/integrations/supabase/client";
@@ -103,8 +104,17 @@ export type PropertyRow = {
   export_enabled?: boolean | null;
   export_portals?: string[] | null;
   export_highlight_portals?: string[] | null;
+  accepts_financing?: boolean | null;
+  accepts_trade?: boolean | null;
   listing_code?: string | null;
 };
+
+type TriState = "na" | "sim" | "nao";
+
+const triFromDb = (v: boolean | null | undefined): TriState =>
+  v === true ? "sim" : v === false ? "nao" : "na";
+const triToDb = (v: TriState): boolean | null =>
+  v === "sim" ? true : v === "nao" ? false : null;
 
 interface FormValues {
   title: string;
@@ -151,6 +161,8 @@ interface FormValues {
   export_portals: string[];
   export_highlight_portals: string[];
   features: string[];
+  accepts_financing: TriState;
+  accepts_trade: TriState;
 }
 
 const empty: FormValues = {
@@ -198,6 +210,8 @@ const empty: FormValues = {
   export_portals: [],
   export_highlight_portals: [],
   features: [],
+  accepts_financing: "na",
+  accepts_trade: "na",
 };
 
 function toForm(p: PropertyRow): FormValues {
@@ -254,6 +268,8 @@ function toForm(p: PropertyRow): FormValues {
     features: Array.isArray(p.features)
       ? p.features.filter((c): c is string => typeof c === "string")
       : [],
+    accepts_financing: triFromDb(p.accepts_financing),
+    accepts_trade: triFromDb(p.accepts_trade),
   };
 }
 
@@ -349,6 +365,8 @@ function toPayload(v: FormValues, ready: boolean) {
       v.export_portals,
     ),
     features: v.features,
+    accepts_financing: triToDb(v.accepts_financing),
+    accepts_trade: triToDb(v.accepts_trade),
   };
 }
 
@@ -908,6 +926,40 @@ export function PropertyForm({ open, onOpenChange, initialData }: Props) {
             {formState.errors.price?.message && (
               <p className="text-sm text-destructive">{formState.errors.price.message}</p>
             )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {(
+              [
+                ["accepts_financing", "Aceita financiamento"],
+                ["accepts_trade", "Aceita permuta"],
+              ] as const
+            ).map(([field, label]) => (
+              <div key={field} className="space-y-2">
+                <Label id={`${field}-label`}>{label}</Label>
+                <RadioGroup
+                  aria-labelledby={`${field}-label`}
+                  value={watch(field)}
+                  onValueChange={(v) => setValue(field, v as TriState, { shouldDirty: true })}
+                  className="flex flex-wrap gap-x-5 gap-y-2"
+                >
+                  {(
+                    [
+                      ["na", "Não informado"],
+                      ["sim", "Sim"],
+                      ["nao", "Não"],
+                    ] as const
+                  ).map(([value, text]) => (
+                    <div key={value} className="flex items-center gap-2">
+                      <RadioGroupItem value={value} id={`${field}-${value}`} />
+                      <Label htmlFor={`${field}-${value}`} className="font-normal">
+                        {text}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
