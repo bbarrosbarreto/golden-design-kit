@@ -53,6 +53,10 @@ export function Footer() {
 
         <p className="font-body text-sm text-muted-foreground">CRECI-DF 34.060</p>
 
+        <Link to="/politica-de-privacidade" className="font-body text-xs text-background/80 underline-offset-4 transition-colors hover:text-primary hover:underline">
+          Política de Privacidade
+        </Link>
+
         <p className="font-body text-xs text-background/60">
           © 2025 Bruno Barreto Imóveis. Todos os direitos reservados.
         </p>

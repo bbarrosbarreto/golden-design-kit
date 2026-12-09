@@ -54,6 +54,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/imoveis", changefreq: "daily", priority: "0.9" },
           { path: "/sobre", changefreq: "monthly", priority: "0.6" },
           { path: "/contato", changefreq: "monthly", priority: "0.6" },
+          { path: "/politica-de-privacidade", changefreq: "monthly", priority: "0.3" },
         ];
 
         const [devs, props] = await Promise.all([

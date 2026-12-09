@@ -52,3 +52,8 @@
 
 ## Etapa 2I-B (concluída)
 - [x] Características nos feeds Wimóveis (nome do catálogo do tipo, idValor 1) e DF Imóveis (Tag=1, sem repetição)
+
+## Política de privacidade — Meta
+- [x] Criar página pública premium com dados, direitos, contatos e ferramentas efetivamente utilizadas
+- [x] Incluir link no rodapé e URL no sitemap
+- [x] Verificar página no computador e celular, HTML e compilação
